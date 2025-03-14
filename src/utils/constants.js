@@ -29,7 +29,7 @@ var constants = {
 	TOKEN_ABSENT: "Token does not exist or invalid token",
 	TOKEN_EXPIRY_TIME: 43200, //JWT expiry time is 12 hours (3600 x 12)
 	CONTEXT_API: "/api",
-	SWAGGER_VERSION: "1.0.0",
+	SWAGGER_VERSION: "1.1.0",
 
 	//ASE APIs
 	ASE_API_KEYLOGIN: "/api/keylogin/apikeylogin",
