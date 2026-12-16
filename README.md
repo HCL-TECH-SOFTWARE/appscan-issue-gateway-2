@@ -53,6 +53,10 @@ Login tokens do not expire automatically, so background integrations can keep us
 
 If an AppScan API request receives an HTTP 401 response, the gateway re-authenticates using the credentials in the system credential store and retries that request once. Other failures are returned without retrying.
 
+For Jira webhooks at `POST /api/igw/webhooks`, set `JIRA_WEBHOOK_SECRET` to a separate, randomly generated secret and send the same value in the `x-igw-webhook-secret` header over HTTPS. Keep it out of source control. The endpoint rejects requests if the secret is missing or incorrect. If your Jira webhook cannot set custom headers, use a trusted relay that verifies Jira's webhook authentication before adding this header; do not expose an unauthenticated relay.
+
+Webhook updates re-fetch the ticket's current description and status from the configured Jira instance. Both webhook and scheduled Jira-to-AppScan updates require the AppScan finding's External ID to point back to that exact Jira ticket, and verify application membership. Existing tickets with missing or mismatched backlinks will not update AppScan until their linkage is repaired by an authorized AppScan user. Webhooks retain the existing mappings: `Closed` to `Fixed`, and `FALSE POSITIVE REVIEW` or `RETEST REQUESTED` to `Noise`.
+
 4. Rename [`config/JIRA.json.temp`](config/JIRA.json.temp ) to [`config/JIRA.json`](config/JIRA.json ) and configure the following properties:
    - `maxissues`: The maximum number of issues to process in this job
    - `imSummary`: The summary of the Jira ticket. You can also include AppScan's issue response attribute—for example, "Security issue found in %ApplicationName%",". Here, %ApplicationName% will be picked dynamically.
