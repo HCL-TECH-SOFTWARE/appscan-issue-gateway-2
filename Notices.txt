@@ -2,7 +2,7 @@
 Notices and Information
 -----------------------
 ---------------------------------------
-HCL AppScan Issue Gateway NodeJS v1.1.5
+HCL AppScan Issue Gateway NodeJS v1.1.6
 ---------------------------------------
 
 ======
