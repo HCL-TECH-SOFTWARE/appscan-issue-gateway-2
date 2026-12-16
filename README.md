@@ -57,6 +57,8 @@ For Jira webhooks at `POST /api/igw/webhooks`, set `JIRA_WEBHOOK_SECRET` to a se
 
 Webhook updates re-fetch the ticket's current description and status from the configured Jira instance. Both webhook and scheduled Jira-to-AppScan updates require the AppScan finding's External ID to point back to that exact Jira ticket, and verify application membership. Existing tickets with missing or mismatched backlinks will not update AppScan until their linkage is repaired by an authorized AppScan user. Webhooks retain the existing mappings: `Closed` to `Fixed`, and `FALSE POSITIVE REVIEW` or `RETEST REQUESTED` to `Noise`.
 
+Label synchronization performs the same ownership/backlink check before copying AppScan metadata into Jira. AppScan-to-Jira status synchronization accepts only ticket URLs on the configured Jira instance and requires the target ticket's AppScan creator marker and description to reference the originating issue and application. Mismatches and lookup failures are logged and skipped. To move or rebind tickets, authorized users must update both the Jira-side reference and the AppScan External ID; changing only one side does not authorize synchronization.
+
 4. Rename [`config/JIRA.json.temp`](config/JIRA.json.temp ) to [`config/JIRA.json`](config/JIRA.json ) and configure the following properties:
    - `maxissues`: The maximum number of issues to process in this job
    - `imSummary`: The summary of the Jira ticket. You can also include AppScan's issue response attribute—for example, "Security issue found in %ApplicationName%",". Here, %ApplicationName% will be picked dynamically.
