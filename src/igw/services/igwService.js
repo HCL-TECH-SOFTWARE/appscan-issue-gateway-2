@@ -769,4 +769,6 @@ methods.getJiraIssueProperty = async (issueKey, imConfig) => {
     return issuePropertyResponse.data;
 }
 
+methods.getJiraIssue = (issueKey, imConfig) => jiraService.getJiraIssue(issueKey, imConfig);
+
 module.exports = methods;
