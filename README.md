@@ -38,6 +38,7 @@ To install the application:
    - `NODE_TLS_REJECT_UNAUTHORIZED`: Set to 1 if you have valid certificates for AppScan Enterprise or AppScan 360° (see "Notes," item 4)
    - `LOCAL_ADMIN_USER`: The only user who can sign in to the Issue Gateway
    - `ADMIN_USER_PASSWORD`: The hashed password of the Issue Gateway user. To hash the password, run the command `node cryptoService.js --hash <password>` from the root directory
+   - `JWT_SECRET_KEY`: A unique, randomly generated secret of at least 32 bytes, used to sign login tokens. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Keep it out of source control and configure it separately for each environment.
    - `APP_LOG`: The path and name of the log file
    - `MAXLOGSIZE`: The maximum size of the log file
    - `NUMBER_OF_BACKUPS`: The number of backups
@@ -47,6 +48,10 @@ To install the application:
    - `IMPORT_ISSUES_TO_IM_SYNC_INTERVAL`: Starts the synchronization thread to push data from AppScan to the Issue Management System. A value of `1` means the synchronizer runs every day to push issues identified the previous day. A value of `2` means that the synchronizer runs once every two days to push issues identified in the last two days.
    - `IM_TO_APPSCAN_STATUS_SYNC_INTERVAL`: A bidirectional feature to update the issue status in AppScan from Jira. The synchronization interval can be in minutes, hours, or days (for example, `1d` for daily, `10m` for every 10 minutes, `1h` for hourly).
    - `APPSCAN_TO_IM_STATUS_SYNC_INTERVAL`: A feature to update issue status in Jira from AppScan. The synchronization interval can be in minutes, hours, or days (for example, `1d` for daily, `10m` for every 10 minutes, `1h` for hourly). (see "Notes," item 1)
+
+Login tokens do not expire automatically, so background integrations can keep using them. They remain valid until `JWT_SECRET_KEY` is changed; rotating the key immediately invalidates all previously issued login tokens, and users must sign in again. Treat login tokens as credentials, and use a new random key if the current one may have been exposed.
+
+If an AppScan API request receives an HTTP 401 response, the gateway re-authenticates using the credentials in the system credential store and retries that request once. Other failures are returned without retrying.
 
 4. Rename [`config/JIRA.json.temp`](config/JIRA.json.temp ) to [`config/JIRA.json`](config/JIRA.json ) and configure the following properties:
    - `maxissues`: The maximum number of issues to process in this job

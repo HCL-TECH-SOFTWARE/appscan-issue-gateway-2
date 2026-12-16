@@ -73,7 +73,7 @@ methods.igwLogin = async (req, res) => {
                 "userRole": "Admin",
             };
 
-            var token = jsonwebtoken.createNoExpiryToken(data);
+            var token = jsonwebtoken.createToken(data);
             return res.status(200).json({ "token": token });
         }
         else
