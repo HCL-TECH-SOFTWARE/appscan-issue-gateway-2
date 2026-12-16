@@ -19,9 +19,7 @@
 const aseJobService = require("../../ase/service/jobService");
 const asocJobService = require("../../asoc/service/jobService");
 const jiraService = require("./jiraService");
-const aseAuthService = require('../../ase/service/authService');
-const asocAuthService = require('../../asoc/service/authService');
-const credentialService = require('../../utils/credentialService');
+const appscanAuth = require('../../utils/appscanAuth');
 var methods = {};
 const constants = require("../../utils/constants");
 const log4js = require("log4js");
@@ -49,43 +47,11 @@ methods.attachAndRemoveIssueReport = async (appId, issueId, imTicket, imConfig, 
 };
 
 methods.aseLogin = async () => {
-    var inputData = {};
-    inputData["keyId"] = await credentialService.getKeyId();
-    inputData["keySecret"] = await credentialService.getKeySecret();
-
-    if (!inputData["keyId"] || !inputData["keySecret"]) {
-        throw new Error("AppScan credentials not found in secure storage. Please set them first.");
-    }
-
-    const result = await aseAuthService.keyLogin(inputData);
-    return result.data.sessionId;
+    return appscanAuth.aseLogin();
 }
 
 methods.asocLogin = async () => {
-    var inputData = {};
-    inputData["keyId"] = await credentialService.getKeyId();
-    inputData["keySecret"] = await credentialService.getKeySecret();
-    inputData["clientType"] = getClientType();
-
-    if (!inputData["keyId"] || !inputData["keySecret"]) {
-        throw new Error("AppScan credentials not found in secure storage. Please set them first.");
-    }
-
-    const result = await asocAuthService.keyLogin(inputData);
-    return result.data.Token;
-}
-
-const getClientType = () => {
-    const aigVersion = getAIGVersion();
-    const os = process.platform;
-    //For A360, client type will be in format AppScan-issue-gateway-2-AIGVersion since A360 doesn't require OS info because of FED requirements.
-    const clientType = process.env.APPSCAN_PROVIDER == "A360" ? constants.A360_CLIENT_TYPE.replace("<AIG version>", aigVersion) : constants.ASOC_CLIENT_TYPE.replace("<OS>", os).replace("<AIG version>", aigVersion);
-    return clientType;
-}
-
-const getAIGVersion = () => {
-    const packageJson = require('../../../package.json');
-    return packageJson.version;
+    return appscanAuth.asocLogin();
 }
 
 methods.getCompletedScans = async (syncInterval, aseToken) => {
