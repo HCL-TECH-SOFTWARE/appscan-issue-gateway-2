@@ -570,12 +570,12 @@ const startStatusSyncCron = async (providerId, syncinterval) => {
             issues = issues.filter(issue => issue['ExternalId'] && issue['ExternalId'] != '' && !alreadyTransitionedIssues.has(issue['id']));
         }
 
-        issuedToBeupdated.push(...issues);
+        issuedToBeupdated.push(...issues.map(issueDetails => ({ issueDetails, applicationId: appId })));
     }
     //Found 0 updated JIRA tickets in last 1m in JIRA to ASoC sync job.
     logger.info(`${process.env.APPSCAN_PROVIDER} to ${providerId} sync job: Found ${issuedToBeupdated.length} updated ${process.env.APPSCAN_PROVIDER} issues in last ${syncinterval}`);
     if (issuedToBeupdated.length != 0) {
-        for (let issueDetails of issuedToBeupdated) {
+        for (let { issueDetails, applicationId } of issuedToBeupdated) {
             try {
                 const externalId = process.env.APPSCAN_PROVIDER == 'ASE' ? issueDetails['External ID'] : issueDetails['ExternalId'];
                 const issueStatus = issueDetails['Status'] || issueDetails['status'];
@@ -584,7 +584,29 @@ const startStatusSyncCron = async (providerId, syncinterval) => {
                     continue;
                 }
                 if (externalId && externalId != '') {
-                    let keyId = externalId.split('/')[4];
+                    const ticketUrl = new URL(externalId);
+                    const keyId = ticketUrl.pathname.split('/').pop();
+                    const expectedUrl = new URL(`${imConfig.imurl.replace(/\/+$/, '')}/browse/${keyId}`);
+                    if (!/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(keyId) || ticketUrl.href !== expectedUrl.href) {
+                        throw new Error('External ID is not a ticket on the configured Jira instance');
+                    }
+
+                    const jiraIssue = await igwService.getJiraIssue(keyId, imConfig);
+                    const jiraIssueProperty = await igwService.getJiraIssueProperty(keyId, imConfig);
+                    if (jiraIssue.code !== 200 || jiraIssue.data?.key !== keyId ||
+                        jiraIssueProperty?.value?.createdBy !== 'appScan') {
+                        throw new Error('Target Jira ticket is not a verified AppScan ticket');
+                    }
+                    const description = jiraIssue.data.fields?.description;
+                    const target = JSON.parse(typeof description === 'string'
+                        ? description : description?.content?.[0]?.content?.[0]?.text);
+                    const sourceIssueId = process.env.APPSCAN_PROVIDER === 'ASE' ? issueDetails.id : issueDetails.Id;
+                    const linkedIssueId = process.env.APPSCAN_PROVIDER === 'ASE' ? target?.id : target?.Id;
+                    if (!sourceIssueId || !linkedIssueId || !target.ApplicationId ||
+                        String(linkedIssueId).toLowerCase() !== String(sourceIssueId).toLowerCase() ||
+                        String(target.ApplicationId).toLowerCase() !== String(applicationId).toLowerCase()) {
+                        throw new Error('Target Jira ticket is not linked to the originating AppScan issue and application');
+                    }
                     let bodyData = {
                         "transition": {
                             "id": `${imConfig.jiraStatusIdMapping[appScanToJiraMapping[issueStatus]]}`
@@ -1135,6 +1157,8 @@ methods.labelsSync = async (req, res) => {
                     const parsedDescription = JSON.parse(data[i]?.fields?.description);
                     let applicationId = parsedDescription?.ApplicationId;
                     let issueId = parsedDescription?.Id;
+
+                    await verifyJiraIssueLink(issueId, applicationId, projectKey, imConfig, token);
 
                     if (data[i]?.fields?.customfield_11292 == null) {
                         labelList.push("customfield_11292");
