@@ -1,5 +1,9 @@
 Release Summary
 =========
+1.1.6 (December 2026)
+------
+* Kept gateway login tokens valid for long-running integrations and added AppScan authentication retry on HTTP 401.
+
 1.1.5 (September 2026)
 ------
 * Fixed security vulnerabilities.

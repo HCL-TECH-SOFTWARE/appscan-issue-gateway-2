@@ -2,7 +2,7 @@
 Notices and Information
 -----------------------
 ---------------------------------------
-HCL AppScan Issue Gateway NodeJS v1.1.5
+HCL AppScan Issue Gateway NodeJS v1.1.6
 ---------------------------------------
 
 ======
@@ -11,13 +11,13 @@ DETAIL
 Note: generic licenses are marked with (*)
 Note: missing copyright references are marked with (*)
 ********************************************************************
-1. Library: axios-1.20.0.tgz Product: AppScan Issue Gateway - NodeJS
+1. Library: axios-1.21.0.tgz Product: AppScan Issue Gateway - NodeJS
 ********************************************************************
 ========
 LICENSES
 ========
 Licensed under MIT
-License terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/40d83b28-6f81-4a78-a1bc-7ae3cf6a56a8
+License terms can be found at: https://github.com/axios/axios/blob/v1.21.0/README.md
 
 License Text Under Appendix
 
@@ -26,18 +26,10 @@ License Text Under Appendix
 ==========
 COPYRIGHTS
 ==========
---------------------
-Copyright 1 out of 2
---------------------
 Copyrighted under Copyright 2014 Matt Zabriskie & Collaborators
-Copyright terms can be found at: https://github.com/axios/axios/blob/v1.20.0/LICENSE
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/02708fad-1c1a-4273-a5b6-0fd7e1e4e3d4
 
 
---------------------
-Copyright 2 out of 2
---------------------
-Copyrighted under Copyright 2014 Matt Zabriskie & Collaborators
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/4cb692cb-505c-4d7f-9a3b-de6c542e6582
 
 
 *********************************************************************
@@ -245,7 +237,7 @@ Copyright terms can be found at: https://github.com/expressjs/session/blob/v1.18
 Copyright 4 out of 6
 --------------------
 Copyrighted under Copyright 2010 Sencha Inc
-Copyright terms can be found at: https://github.com/expressjs/session/blob/v1.18.2/LICENSE
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/1d61fcc1-ba06-4aa5-b534-ddaaf10919a4
 
 
 --------------------
@@ -307,7 +299,7 @@ Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/c
 
 
 ******************************************************************
-11. Library: flatted-3.4.4 Product: AppScan Issue Gateway - NodeJS
+11. Library: flatted-3.6.1 Product: AppScan Issue Gateway - NodeJS
 ******************************************************************
 ========
 LICENSES
@@ -323,7 +315,7 @@ License Text Under Appendix
 COPYRIGHTS
 ==========
 Copyrighted under Copyright 2018-2020 Andrea Giammarchi
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/63cc6359-405e-40ae-aeb7-b80782f5e05d
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/d0a1b997-375c-400a-b641-90947d48f8ed
 
 
 
@@ -379,7 +371,7 @@ Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/c
 LICENSES
 ========
 Licensed under MIT
-License terms can be found at: Cannot be established
+License terms can be found at: https://www.npmjs.com/package/keytar
 
 License Text Under Appendix
 
@@ -482,7 +474,7 @@ Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/c
 LICENSES
 ========
 Licensed under MIT
-License terms can be found at: Cannot be established
+License terms can be found at: https://www.npmjs.com/package/node-addon-api
 
 License Text Under Appendix
 
@@ -547,7 +539,7 @@ COPYRIGHTS
 Copyright 1 out of 3
 --------------------
 Copyrighted under Copyright 2013 Fliptoo <fliptoo.studio@gmail.com>
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/921c284f-faf2-47ae-a5ec-8d371154fef8
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/6054a1d3-9926-490b-b0e3-1b1f410a5419
 
 
 --------------------
@@ -564,9 +556,27 @@ Copyrighted under Copyright 2015 devlouisc
 Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/6054a1d3-9926-490b-b0e3-1b1f410a5419
 
 
-****************************************************************************
-21. Library: swagger-ui-dist-5.32.15 Product: AppScan Issue Gateway - NodeJS
-****************************************************************************
+*********************************************************************************
+21. Library: swagger-ui-bundle-5.32.15.js Product: AppScan Issue Gateway - NodeJS
+*********************************************************************************
+========
+LICENSES
+========
+Licensed under Apache 2.0
+License terms can be found at: https://github.com/swagger-api/swagger-ui/blob/v5.32.15/README.md
+
+License Text Under Appendix
+
+
+
+==========
+COPYRIGHTS
+==========
+(*) The copyright for this library is unknown
+
+***************************************************************************
+22. Library: swagger-ui-dist-5.36.0 Product: AppScan Issue Gateway - NodeJS
+***************************************************************************
 ========
 LICENSES
 ========
@@ -580,106 +590,57 @@ License Text Under Appendix
 ==========
 COPYRIGHTS
 ==========
----------------------
-Copyright 1 out of 14
----------------------
-Copyrighted under Copyright 2013-2018 Viacheslav Lotsmanov
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/38513f96-08e1-411b-89d4-811c325ce739
+--------------------
+Copyright 1 out of 7
+--------------------
+Copyrighted under Copyright 2014 Lee Byron and other contributors
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/b4df1a0f-192a-4364-84e4-0f83653f7c1a
 
 
----------------------
-Copyright 2 out of 14
----------------------
+--------------------
+Copyright 2 out of 7
+--------------------
 Copyrighted under Copyright 2018 Jed Watson
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f6c855f9-cfe2-4894-b17a-cef6c46844ed
 
 
----------------------
-Copyright 3 out of 14
----------------------
-Copyrighted under Copyright 2017-2021 Joachim Wester
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/1bf213b8-6b17-4c32-b521-bb094b53083e
-
-
----------------------
-Copyright 4 out of 14
----------------------
-Copyrighted under Copyright 2014 Lee Byron and other contributors
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
-
-
----------------------
-Copyright 5 out of 14
----------------------
-Copyrighted under Copyright 2013-2018 Viacheslav Lotsmanov
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
-
-
----------------------
-Copyright 6 out of 14
----------------------
+--------------------
+Copyright 3 out of 7
+--------------------
 Copyrighted under Copyright 2017-2022 Joachim Wester
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/b4df1a0f-192a-4364-84e4-0f83653f7c1a
 
 
----------------------
-Copyright 7 out of 14
----------------------
+--------------------
+Copyright 4 out of 7
+--------------------
+Copyrighted under Copyright 2014-2015 Jon Schlinkert
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/b4df1a0f-192a-4364-84e4-0f83653f7c1a
+
+
+--------------------
+Copyright 5 out of 7
+--------------------
 Copyrighted under Copyright 2013-2018 Viacheslav Lotsmanov
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/38513f96-08e1-411b-89d4-811c325ce739
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/b4df1a0f-192a-4364-84e4-0f83653f7c1a
 
 
----------------------
-Copyright 8 out of 14
----------------------
-Copyrighted under Copyright 2014-2015 Jon Schlinkert
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/1bf213b8-6b17-4c32-b521-bb094b53083e
-
-
----------------------
-Copyright 9 out of 14
----------------------
-Copyrighted under Copyright 2014 Lee Byron and other contributors
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/3f6f118b-6ac4-40fe-a709-f2b80fbd07a2
-
-
-----------------------
-Copyright 10 out of 14
-----------------------
-Copyrighted under Copyright 2014 Lee Byron and other contributors
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
-
-
-----------------------
-Copyright 11 out of 14
-----------------------
+--------------------
+Copyright 6 out of 7
+--------------------
 Copyrighted under Copyright 2017-2021 Joachim Wester
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/b4df1a0f-192a-4364-84e4-0f83653f7c1a
 
 
-----------------------
-Copyright 12 out of 14
-----------------------
-Copyrighted under Copyright 2018 Jed Watson
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
-
-
-----------------------
-Copyright 13 out of 14
-----------------------
-Copyrighted under Copyright 2017-2022 Joachim Wester
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
-
-
-----------------------
-Copyright 14 out of 14
-----------------------
-Copyrighted under Copyright 2014-2015 Jon Schlinkert
-Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/f4eaf2c9-99b0-4817-8f0f-cb66f1a88585
+--------------------
+Copyright 7 out of 7
+--------------------
+Copyrighted under Copyright 2020-2021 SmartBear Software Inc
+Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/content/asString/4f4f7dbd-380f-484c-9c65-fd3c5da8dc92
 
 
 *********************************************************************************
-22. Library: swagger-ui-express-5.0.1.tgz Product: AppScan Issue Gateway - NodeJS
+23. Library: swagger-ui-express-5.0.1.tgz Product: AppScan Issue Gateway - NodeJS
 *********************************************************************************
 ========
 LICENSES
@@ -700,8 +661,26 @@ Copyright terms can be found at: https://index.mend.io/gri/app/reader/resource/c
 
 
 
+********************************************************************************************
+24. Library: swagger-ui-standalone-preset-5.32.15.js Product: AppScan Issue Gateway - NodeJS
+********************************************************************************************
+========
+LICENSES
+========
+Licensed under Apache 2.0
+License terms can be found at: https://github.com/swagger-api/swagger-ui/blob/v5.32.15/README.md
+
+License Text Under Appendix
+
+
+
+==========
+COPYRIGHTS
+==========
+(*) The copyright for this library is unknown
+
 *********************************************************************
-23. Library: windows-kill.exe Product: AppScan Issue Gateway - NodeJS
+25. Library: windows-kill.exe Product: AppScan Issue Gateway - NodeJS
 *********************************************************************
 ========
 LICENSES

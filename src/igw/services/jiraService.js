@@ -313,6 +313,13 @@ methods.attachIssueData = async (ticket, fileData, imConfigObject, fileName) => 
     return await util.httpImCall(imConfig);
 }
 
+methods.getJiraIssue = async (issueKey, imConfigObject) => {
+    const url = imConfigObject.imurl + constants.JIRA_UPDATE_TICKET.replace("{JIRAID}", encodeURIComponent(issueKey)) +
+        '?fields=description,status';
+    const token = `Basic ${Buffer.from(imConfigObject.imUserName + ':' + imConfigObject.imPassword).toString('base64')}`;
+    return await util.httpImCall(getConfig("GET", token, url, ""));
+};
+
 methods.getMarkedTickets = async (syncInterval, imConfigObject, nextPageToken) => {
 
     const imStatus = Object.keys(imConfigObject.jiraToAppScanStatusMapping);
