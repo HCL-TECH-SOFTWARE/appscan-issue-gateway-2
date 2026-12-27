@@ -13,7 +13,7 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * /
+ *
  */
 
 const express = require('express');
@@ -27,9 +27,9 @@ const tokenValidation = require("../../middleware/tokenValidation");
  * @swagger
  * /igw/login:
  *   post:
- *     summary: Issue Gateway Admin Login. 
- *     description: Issue Gateway Admin Login. 
- *     tags: 
+ *     summary: Issue Gateway Admin Login.
+ *     description: Issue Gateway Admin Login.
+ *     tags:
  *       - igw
  *     requestBody:
  *       required: true
@@ -50,17 +50,17 @@ const tokenValidation = require("../../middleware/tokenValidation");
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.post('/login', schemas.igwLogin, validationMsgs.validateRequestSchema, igwController.igwLogin);
 
 /**
  * @swagger
  * /igw/providers:
  *   get:
- *     summary: List the supported providers. 
- *     description: List the supported providers. 
- *     tags: 
+ *     summary: List the supported providers.
+ *     description: List the supported providers.
+ *     tags:
  *       - igw
  *     responses:
  *       200:
@@ -70,8 +70,8 @@ router.post('/login', schemas.igwLogin, validationMsgs.validateRequestSchema, ig
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/providers', igwController.getProviders);
 
 /**
@@ -79,8 +79,8 @@ router.get('/providers', igwController.getProviders);
  * /igw/{providerid}/config:
  *   post:
  *     summary: Create or update provider config details.
- *     description: |  
- *       <b>Create or update provider config details.</b></BR>  
+ *     description: |
+ *       <b>Create or update provider config details.</b></BR>
  *       <b>maxissues</b> - Maximum number of issues from application/job to be pushed to Issue Management System.</BR>
  *       <b>issuestates</b> - States of issues in AppScan to be considered. Issues of specified state are pushed to Issue Management System. </BR>
  *       <b>issueseverities</b> - Severities of issues in AppScan to be considered. Issues of specified severity are pushed to Issue Management System.</BR>
@@ -91,7 +91,7 @@ router.get('/providers', igwController.getProviders);
  *       <b>imissuetype</b> – The type of the issue/ticket to be created in the Issue Management System.</BR>
  *       <b>imSummary</b> – The format of the summary of the tickets in the Issue Management System.</BR>
  *       <b>severityPriorityMap</b> – Severity mapping of AppScan Issues and tickets in Issue Management System.</BR>
- *     tags: 
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -161,17 +161,17 @@ router.get('/providers', igwController.getProviders);
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.post('/:providerid/config', tokenValidation.validateToken, schemas.imConfig, validationMsgs.validateRequestSchema, igwController.createConfig);
 
 /**
  * @swagger
  * /igw/{providerid}/config:
  *   get:
- *     summary: Get the provider config data. 
- *     description: Get the provider config data. 
- *     tags: 
+ *     summary: Get the provider config data.
+ *     description: Get the provider config data.
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -193,17 +193,17 @@ router.post('/:providerid/config', tokenValidation.validateToken, schemas.imConf
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/:providerid/config', tokenValidation.validateToken, schemas.providerid, validationMsgs.validateRequestSchema, igwController.getConfig);
 
 /**
  * @swagger
  * /igw/sync/start/{syncinterval}:
  *   get:
- *     summary: Start the sync thread to push data from AppScan to Issue Management System. 
+ *     summary: Start the sync thread to push data from AppScan to Issue Management System.
  *     description: Start the sync thread to push data from AppScan to Issue Management System.
- *     tags: 
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -227,18 +227,17 @@ router.get('/:providerid/config', tokenValidation.validateToken, schemas.provide
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/start/:syncinterval', tokenValidation.validateToken, schemas.syncinterval, validationMsgs.validateRequestSchema, igwController.startSynchronizer);
-
 
 /**
  * @swagger
  * /igw/sync/stop:
  *   get:
- *     summary: Stop the sync thread used to push data from AppScan to Issue Management System. 
+ *     summary: Stop the sync thread used to push data from AppScan to Issue Management System.
  *     description: Stop the sync thread used to push data from AppScan to Issue Management System.
- *     tags: 
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -255,17 +254,17 @@ router.get('/sync/start/:syncinterval', tokenValidation.validateToken, schemas.s
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/stop', tokenValidation.validateToken, igwController.stopSync);
 
 /**
  * @swagger
  * /igw/sync/results:
  *   get:
- *     summary: Fetch the results for the specified provider Id. 
- *     description: Fetch the results for the specified provider Id. 
- *     tags: 
+ *     summary: Fetch the results for the specified provider Id.
+ *     description: Fetch the results for the specified provider Id.
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -282,18 +281,17 @@ router.get('/sync/stop', tokenValidation.validateToken, igwController.stopSync);
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/results', tokenValidation.validateToken, igwController.getResults);
-
 
 /**
  * @swagger
  * /igw/sync/app/{appid}:
  *   get:
- *     summary: Push the issues of application to the issue management system. 
+ *     summary: Push the issues of application to the issue management system.
  *     description: Push the issues of application to the issue management system.
- *     tags: 
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -315,18 +313,17 @@ router.get('/sync/results', tokenValidation.validateToken, igwController.getResu
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/app/:appid', tokenValidation.validateToken, schemas.appId, validationMsgs.validateRequestSchema, igwController.pushJobForApplication);
-
 
 /**
  * @swagger
  * /igw/sync/job/{jobid}:
  *   get:
- *     summary: Push the issues of specified scan job to the issue management system. 
- *     description: Push the issues of specified scan job to the issue management system. 
- *     tags: 
+ *     summary: Push the issues of specified scan job to the issue management system.
+ *     description: Push the issues of specified scan job to the issue management system.
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -348,17 +345,17 @@ router.get('/sync/app/:appid', tokenValidation.validateToken, schemas.appId, val
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/job/:jobid', tokenValidation.validateToken, schemas.jobId, validationMsgs.validateRequestSchema, igwController.pushJobForScan);
 
 /**
  * @swagger
  * /igw/sync/startImSync/{syncinterval}:
  *   get:
- *     summary: Start the sync thread to push data from Issue Management System to AppScan. 
+ *     summary: Start the sync thread to push data from Issue Management System to AppScan.
  *     description: Start the sync thread to push data from Issue Management System to AppScan.
- *     tags: 
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -382,17 +379,17 @@ router.get('/sync/job/:jobid', tokenValidation.validateToken, schemas.jobId, val
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/startImSync/:syncinterval', tokenValidation.validateToken, schemas.syncIMInterval, validationMsgs.validateRequestSchema, igwController.startIMSynchronizer);
 
 /**
  * @swagger
  * /igw/sync/stopImSync:
  *   get:
- *     summary: Stop the sync thread used to push data from AppScan to Issue Management System. 
- *     description: Stop the sync thread used to push data from AppScan to Issue Management System.
- *     tags: 
+ *     summary: Stop the sync thread used to push data from Issue Management System to AppScan.
+ *     description: Stop the sync thread used to push data from Issue Management System to AppScan.
+ *     tags:
  *       - igw
  *     parameters:
  *       - in: header
@@ -409,12 +406,53 @@ router.get('/sync/startImSync/:syncinterval', tokenValidation.validateToken, sch
  *       403:
  *         description: Invalid token or user does not exist.
  *       500:
- *         description: An unknown error has occured.
-*/
+ *         description: An unknown error has occurred.
+ */
 router.get('/sync/stopImSync', tokenValidation.validateToken, igwController.stopProviderSync);
 
-router.get('/sync/labels', tokenValidation.validateToken, schemas.labelSync, validationMsgs.validateRequestSchema, igwController.labelsSync)
+/**
+ * @swagger
+ * /igw/sync/labels:
+ *   get:
+ *     summary: Sync labels between AppScan and Issue Management System.
+ *     description: Sync labels between AppScan and Issue Management System.
+ *     tags:
+ *       - igw
+ *     parameters:
+ *       - in: header
+ *         name: auth-token
+ *         required: true
+ *         description: Provide the token returned by /login API in the format "bearer auth-token"
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Ok
+ *       400:
+ *         description: Wrong input
+ *       403:
+ *         description: Invalid token or user does not exist.
+ *       500:
+ *         description: An unknown error has occurred.
+ */
+router.get('/sync/labels', tokenValidation.validateToken, schemas.labelSync, validationMsgs.validateRequestSchema, igwController.labelsSync);
 
-router.post('/webhooks', igwController.webhooks)
+/**
+ * @swagger
+ * /igw/webhooks:
+ *   post:
+ *     summary: Receive webhook events from Issue Management System.
+ *     description: Receive webhook events from Issue Management System.
+ *     tags:
+ *       - igw
+ *     responses:
+ *       200:
+ *         description: Ok
+ *       400:
+ *         description: Wrong input
+ *       500:
+ *         description: An unknown error has occurred.
+ */
+router.post('/webhooks', igwController.webhooks);
 
 module.exports = router;
