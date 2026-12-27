@@ -20,8 +20,11 @@ const jwt = require('jsonwebtoken');
 const log4js = require("log4js");
 const logger = log4js.getLogger("jsonwebtoken");
 const constants = require('./constants');
-const jwtExpirySeconds = constants.TOKEN_EXPIRY_TIME;
-const jwtSecretkey = constants.JWT_SECRET_KEY;
+const jwtSecretKey = process.env.JWT_SECRET_KEY;
+
+if (!jwtSecretKey || Buffer.byteLength(jwtSecretKey, 'utf8') < 32) {
+    throw new Error('JWT_SECRET_KEY must be configured with at least 32 bytes of random data');
+}
 
 var methods = {};
 methods.getTokenData = function (req) {
@@ -37,8 +40,9 @@ methods.getTokenData = function (req) {
         payload = req.session.token;
 
     try {
-        verifiedPayload = jwt.verify(payload, jwtSecretkey);
-        return verifiedPayload.data;
+        verifiedPayload = jwt.verify(payload, jwtSecretKey, { algorithms: ['HS256'] });
+        const data = verifiedPayload.data;
+        return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
     }
     catch (err) {
         logger.error(constants.TOKEN_ABSENT);
@@ -48,17 +52,13 @@ methods.getTokenData = function (req) {
 
 methods.verifyToken = function (req) {
     var token = this.getTokenData(req);
-    return (token.length > 0) ? true : false;
+    return token !== null && typeof token === 'object' && !Array.isArray(token);
 }
 
 //Create JWT token for login.
 methods.createToken = function (data) {
-    return jwt.sign({ data }, jwtSecretkey, {
-        expiresIn: jwtExpirySeconds
+    return jwt.sign({ data }, jwtSecretKey, {
+        algorithm: 'HS256'
     });
-};
-
-methods.createNoExpiryToken = function (data) {
-    return jwt.sign({ data }, jwtSecretkey, {});
 };
 module.exports = methods;

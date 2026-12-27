@@ -73,7 +73,7 @@ methods.igwLogin = async (req, res) => {
                 "userRole": "Admin",
             };
 
-            var token = jsonwebtoken.createNoExpiryToken(data);
+            var token = jsonwebtoken.createToken(data);
             return res.status(200).json({ "token": token });
         }
         else
@@ -454,7 +454,8 @@ const processImUpdate = async (res, imConfig, bidrectionalMapping, token, provid
 
         if (jiraIssueProperty && jiraIssueProperty.value && jiraIssueProperty.value.createdBy === 'appScan') {
             // Validate description structure before parsing
-            const descriptionText = res.fields.description?.content?.[0]?.content?.[0]?.text;
+            const descriptionText = typeof res.fields.description === 'string'
+                ? res.fields.description : res.fields.description?.content?.[0]?.content?.[0]?.text;
             if (!descriptionText) {
                 logger.warn(`${providerId} to ${process.env.APPSCAN_PROVIDER} sync job: Skipping update for ${res.key} - missing or invalid description format`);
                 return;
@@ -497,6 +498,7 @@ const processImUpdate = async (res, imConfig, bidrectionalMapping, token, provid
             }
 
             try {
+                await verifyJiraIssueLink(issueId, applicationId, res.key, imConfig, token);
                 const comment = `${status} on JIRA`;
                 await updateIssuesOfApplication(issueId, applicationId, status, comment, '', token);
                 logger.info(`${providerId} to ${process.env.APPSCAN_PROVIDER} sync job: Status of the ${process.env.APPSCAN_PROVIDER} issue with Id ${issueId} and application Id ${applicationId} has been changed to ${status} successfully.`);
@@ -506,6 +508,33 @@ const processImUpdate = async (res, imConfig, bidrectionalMapping, token, provid
         }
     } catch (error) {
         logger.error(`${providerId} to ${process.env.APPSCAN_PROVIDER} sync job: Unexpected error processing update for ${res?.key || 'unknown'} - ${error.message || error}`);
+    }
+}
+
+const verifyJiraIssueLink = async (issueId, applicationId, issueKey, imConfig, token) => {
+    const isEnterprise = process.env.APPSCAN_PROVIDER === 'ASE';
+    const validId = value => isEnterprise
+        ? (typeof value === 'string' || (typeof value === 'number' && Number.isSafeInteger(value))) &&
+            /^[1-9]\d*$/.test(String(value))
+        : typeof value === 'string' && UUID_PATTERN.test(value);
+
+    if (!token || !validId(issueId) || !validId(applicationId) ||
+        typeof issueKey !== 'string' || !/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(issueKey)) {
+        throw new Error('Invalid identifiers or missing token for Jira-to-AppScan update');
+    }
+
+    const issue = await getIssueDetails(applicationId, issueId, token);
+    const actualId = isEnterprise ? issue?.id : issue?.Id;
+    if (actualId === undefined || String(actualId).toLowerCase() !== String(issueId).toLowerCase() ||
+        (!isEnterprise && issue?.ApplicationId?.toLowerCase() !== applicationId.toLowerCase())) {
+        throw new Error('AppScan issue does not belong to the requested application');
+    }
+
+    // The description is only a locator; authorization comes from the AppScan-side backlink.
+    const externalId = isEnterprise ? issue['External ID'] || issue['External Id'] : issue.ExternalId;
+    const expectedTicket = new URL(`${imConfig.imurl.replace(/\/+$/, '')}/browse/${issueKey}`);
+    if (typeof externalId !== 'string' || new URL(externalId).href !== expectedTicket.href) {
+        throw new Error('AppScan issue is not linked to this Jira ticket');
     }
 }
 
@@ -541,12 +570,12 @@ const startStatusSyncCron = async (providerId, syncinterval) => {
             issues = issues.filter(issue => issue['ExternalId'] && issue['ExternalId'] != '' && !alreadyTransitionedIssues.has(issue['id']));
         }
 
-        issuedToBeupdated.push(...issues);
+        issuedToBeupdated.push(...issues.map(issueDetails => ({ issueDetails, applicationId: appId })));
     }
     //Found 0 updated JIRA tickets in last 1m in JIRA to ASoC sync job.
     logger.info(`${process.env.APPSCAN_PROVIDER} to ${providerId} sync job: Found ${issuedToBeupdated.length} updated ${process.env.APPSCAN_PROVIDER} issues in last ${syncinterval}`);
     if (issuedToBeupdated.length != 0) {
-        for (let issueDetails of issuedToBeupdated) {
+        for (let { issueDetails, applicationId } of issuedToBeupdated) {
             try {
                 const externalId = process.env.APPSCAN_PROVIDER == 'ASE' ? issueDetails['External ID'] : issueDetails['ExternalId'];
                 const issueStatus = issueDetails['Status'] || issueDetails['status'];
@@ -555,7 +584,29 @@ const startStatusSyncCron = async (providerId, syncinterval) => {
                     continue;
                 }
                 if (externalId && externalId != '') {
-                    let keyId = externalId.split('/')[4];
+                    const ticketUrl = new URL(externalId);
+                    const keyId = ticketUrl.pathname.split('/').pop();
+                    const expectedUrl = new URL(`${imConfig.imurl.replace(/\/+$/, '')}/browse/${keyId}`);
+                    if (!/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(keyId) || ticketUrl.href !== expectedUrl.href) {
+                        throw new Error('External ID is not a ticket on the configured Jira instance');
+                    }
+
+                    const jiraIssue = await igwService.getJiraIssue(keyId, imConfig);
+                    const jiraIssueProperty = await igwService.getJiraIssueProperty(keyId, imConfig);
+                    if (jiraIssue.code !== 200 || jiraIssue.data?.key !== keyId ||
+                        jiraIssueProperty?.value?.createdBy !== 'appScan') {
+                        throw new Error('Target Jira ticket is not a verified AppScan ticket');
+                    }
+                    const description = jiraIssue.data.fields?.description;
+                    const target = JSON.parse(typeof description === 'string'
+                        ? description : description?.content?.[0]?.content?.[0]?.text);
+                    const sourceIssueId = process.env.APPSCAN_PROVIDER === 'ASE' ? issueDetails.id : issueDetails.Id;
+                    const linkedIssueId = process.env.APPSCAN_PROVIDER === 'ASE' ? target?.id : target?.Id;
+                    if (!sourceIssueId || !linkedIssueId || !target.ApplicationId ||
+                        String(linkedIssueId).toLowerCase() !== String(sourceIssueId).toLowerCase() ||
+                        String(target.ApplicationId).toLowerCase() !== String(applicationId).toLowerCase()) {
+                        throw new Error('Target Jira ticket is not linked to the originating AppScan issue and application');
+                    }
                     let bodyData = {
                         "transition": {
                             "id": `${imConfig.jiraStatusIdMapping[appScanToJiraMapping[issueStatus]]}`
@@ -761,6 +812,9 @@ const updateIssuesOfApplication = async (issueId, applicationId, status, comment
             etag = issueData.etag;
         }
         const result = process.env.APPSCAN_PROVIDER == 'ASE' ? await issueService.updateIssuesOfApplication(applicationId, issueId, status, comment, externalid, etag, token) : await asocIssueService.updateIssuesOfApplication(applicationId, issueId, status, comment, externalid, token);
+        if (!result || ![200, 204].includes(result.code)) {
+            throw new Error('AppScan did not confirm the issue update');
+        }
     } catch (error) {
         throw `Failed to update the status for IssueId - ${issueId} Application Id - ${applicationId} - ${error?.response?.data?.Message || error}`
     }
@@ -1104,6 +1158,8 @@ methods.labelsSync = async (req, res) => {
                     let applicationId = parsedDescription?.ApplicationId;
                     let issueId = parsedDescription?.Id;
 
+                    await verifyJiraIssueLink(issueId, applicationId, projectKey, imConfig, token);
+
                     if (data[i]?.fields?.customfield_11292 == null) {
                         labelList.push("customfield_11292");
                     }
@@ -1189,40 +1245,56 @@ methods.labelsSync = async (req, res) => {
 }
 
 methods.webhooks = async (req, res) => {
+    const secret = process.env.JIRA_WEBHOOK_SECRET;
+    if (!secret) {
+        logger.error('Jira webhook rejected: JIRA_WEBHOOK_SECRET is not configured');
+        return res.status(503).json({ message: 'Webhook authentication is not configured' });
+    }
+    const suppliedSecret = req.get('x-igw-webhook-secret');
+    if (typeof suppliedSecret !== 'string' ||
+        Buffer.byteLength(suppliedSecret) !== Buffer.byteLength(secret) ||
+        !crypto.timingSafeEqual(Buffer.from(suppliedSecret), Buffer.from(secret))) {
+        logger.warn('Jira webhook rejected: invalid authentication');
+        return res.status(401).json({ message: 'Invalid webhook authentication' });
+    }
+
     try {
         const body = req.body;
-        if (body.issue_event_type_name == 'issue_generic' && body.webhookEvent == 'jira:issue_updated') {
-            let changelog = req.body.changelog;
-            if (changelog.items[0].field == 'status') {
-                if (changelog.items[0].toString == 'Closed') {
-                    let status = 'Fixed';
-                    let externalId = '';
-                    let comment = 'Issue Status has been updated on Jira to Fixed';
-                    let objData = JSON.parse(body.issue.fields.description)
-                    let issueId = objData.id;
-                    let applicationId = objData.ApplicationId;
-                    let token = '';
+        if (body?.issue_event_type_name === 'issue_generic' && body.webhookEvent === 'jira:issue_updated' &&
+            Array.isArray(body.changelog?.items) && body.changelog.items.some(item => item?.field === 'status')) {
+            const issueKey = body.issue?.key;
+            if (typeof issueKey !== 'string' || !/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(issueKey)) {
+                throw new Error('Missing or invalid Jira issue key');
+            }
+            const imConfig = await methods.getIMConfig(constants.DTS_JIRA);
+            const jiraIssue = await igwService.getJiraIssue(issueKey, imConfig);
+            if (jiraIssue.code !== 200 || jiraIssue.data?.key !== issueKey) {
+                throw new Error('Unable to verify the current Jira issue');
+            }
 
-                    await upIssuesOfApplication(issueId, applicationId, status, comment, externalId, token);
-                    logger.info(`Issue with ID ${issueId} for Application Id ${applicationId} is now marked as Fixed`);
-                } else if (changelog.items[0].toString == 'FALSE POSITIVE REVIEW' || changelog.items[0].toString == 'RETEST REQUESTED') {
-                    let status = 'Noise';
-                    let externalId = '';
-                    let comment = 'Issue Status has been updated on Jira to Noise';
-                    let objData = JSON.parse(body.issue.fields.description)
-                    let issueId = objData.id;
-                    let applicationId = objData.ApplicationId;
-                    let token = '';
-
-                    await updateIssuesOfApplication(issueId, applicationId, status, comment, externalId, token);
-                    logger.info(`Issue with ID ${issueId} for Application Id ${applicationId} is now marked as Noise`);
-                }
+            const currentStatus = jiraIssue.data.fields?.status?.name;
+            if (typeof currentStatus !== 'string') {
+                throw new Error('Current Jira status is missing or invalid');
+            }
+            const status = currentStatus === 'Closed' ? 'Fixed'
+                : ['FALSE POSITIVE REVIEW', 'RETEST REQUESTED'].includes(currentStatus) ? 'Noise' : null;
+            if (status) {
+                const description = jiraIssue.data.fields.description;
+                const target = JSON.parse(typeof description === 'string'
+                    ? description : description?.content?.[0]?.content?.[0]?.text);
+                const issueId = process.env.APPSCAN_PROVIDER === 'ASE' ? target.id : target.Id;
+                const applicationId = target.ApplicationId;
+                const token = await appscanLoginController();
+                await verifyJiraIssueLink(issueId, applicationId, issueKey, imConfig, token);
+                await updateIssuesOfApplication(issueId, applicationId, status,
+                    `Issue Status has been updated on Jira to ${status}`, '', token);
+                logger.info(`Issue with ID ${issueId} for Application Id ${applicationId} is now marked as ${status}`);
             }
         }
-        res.status(200).send("Received");
+        return res.status(200).send("Received");
     } catch (error) {
         logger.error(`Unable to Update Status in Appscan - ${error}`);
-        return res.status(400);
+        return res.status(400).json({ message: 'Unable to verify or update the linked AppScan issue' });
     }
 }
 

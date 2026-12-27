@@ -22,17 +22,64 @@ const log4js = require("log4js");
 const logger = log4js.getLogger("util");
 const constants = require("./constants");
 var methods = {};
+const renewedTokens = new Map();
+const tokenRefreshes = new Map();
 
 methods.httpCall = async function (method, token, url, data, etag, headers) {
   if (process.env.APPSCAN_PROVIDER == 'ASE') {
-    const httpOptions = httpASEConfig(token, method, url, data, etag, headers);
-    return await httpASECall(httpOptions);
+    return await requestWithAuthRetry(token, currentToken =>
+      httpASECall(httpASEConfig(currentToken, method, url, data, etag, headers)));
   } else if (process.env.APPSCAN_PROVIDER == 'ASoC' || process.env.APPSCAN_PROVIDER == 'A360') {
-    const httpOptions = httpASoCConfig(token, method, url, data, etag);
-    let res = await httpASoCCall(httpOptions);;
+    return await requestWithAuthRetry(token, currentToken =>
+      httpASoCCall(httpASoCConfig(currentToken, method, url, data, etag)));
+  }
+}
 
-    return res;
+const requestWithAuthRetry = async (token, request) => {
+  const currentToken = getCurrentToken(token);
+  try {
+    return await request(currentToken);
+  } catch (error) {
+    if (error?.response?.status !== 401 || !currentToken) throw error;
 
+    const refreshedToken = await refreshAppScanToken(currentToken);
+    return await request(refreshedToken);
+  }
+}
+
+const getCurrentToken = token => {
+  let currentToken = token;
+  const seenTokens = new Set();
+
+  while (currentToken && renewedTokens.has(currentToken) && !seenTokens.has(currentToken)) {
+    seenTokens.add(currentToken);
+    currentToken = renewedTokens.get(currentToken);
+  }
+
+  return currentToken;
+}
+
+const refreshAppScanToken = async rejectedToken => {
+  if (tokenRefreshes.has(rejectedToken)) return tokenRefreshes.get(rejectedToken);
+
+  const refreshPromise = (async () => {
+    logger.warn('AppScan rejected the current token. Re-authenticating and retrying the request.');
+    const appscanAuth = require('./appscanAuth');
+    const refreshedToken = await appscanAuth.login();
+
+    if (!refreshedToken) {
+      throw new Error('Failed to re-authenticate with AppScan after an unauthorized response');
+    }
+
+    renewedTokens.set(rejectedToken, refreshedToken);
+    return refreshedToken;
+  })();
+
+  tokenRefreshes.set(rejectedToken, refreshPromise);
+  try {
+    return await refreshPromise;
+  } finally {
+    tokenRefreshes.delete(rejectedToken);
   }
 }
 
@@ -91,39 +138,38 @@ const httpASoCCall = async (config) => {
 }
 
 methods.httpFileUpload = async function (token, url, filePath, fileName) {
-  var formData = new FormData();
-  const stream = require("fs").createReadStream(filePath);
-
-  formData.append("uploadedfile", stream, "file.dast.config");
-  formData.append("asc_xsrf_token", token);
-
-  const httpOptions = httpASEConfig(token, "POST", url, formData);
-  return await httpASECall(httpOptions);
+  return await requestWithAuthRetry(token, currentToken => {
+    const formData = new FormData();
+    const stream = require("fs").createReadStream(filePath);
+    formData.append("uploadedfile", stream, "file.dast.config");
+    formData.append("asc_xsrf_token", currentToken);
+    return httpASECall(httpASEConfig(currentToken, "POST", url, formData));
+  });
 }
 
 
 methods.downloadFile = async (url, downloadPath, token) => {
+  const response = await requestWithAuthRetry(token, currentToken => {
+    const httpOptions = process.env.APPSCAN_PROVIDER == 'ASE'
+      ? httpASEConfig(currentToken, "GET", url)
+      : httpASoCConfig(currentToken, "GET", url);
+    httpOptions.responseType = 'stream';
+    return axios(httpOptions);
+  });
   const writer = require("fs").createWriteStream(downloadPath);
-  if (process.env.APPSCAN_PROVIDER == 'ASE') {
-    var httpOptions = httpASEConfig(token, "GET", url);
-  } else if (process.env.APPSCAN_PROVIDER == 'ASoC' || process.env.APPSCAN_PROVIDER == 'A360') {
-    var httpOptions = httpASoCConfig(token, "GET", url);
-  }
-  httpOptions["responseType"] = 'stream';
-  return axios(httpOptions).then(response => {
-    return new Promise((resolve, reject) => {
-      response.data.pipe(writer);
-      let error = null;
-      writer.on('error', err => {
-        error = err;
-        writer.close();
-        reject(err);
-      });
-      writer.on('close', () => {
-        if (!error) {
-          resolve(true);
-        }
-      });
+
+  return new Promise((resolve, reject) => {
+    response.data.pipe(writer);
+    let error = null;
+    writer.on('error', err => {
+      error = err;
+      writer.close();
+      reject(err);
+    });
+    writer.on('close', () => {
+      if (!error) {
+        resolve(true);
+      }
     });
   });
 }

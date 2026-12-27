@@ -38,6 +38,7 @@ To install the application:
    - `NODE_TLS_REJECT_UNAUTHORIZED`: Set to 1 if you have valid certificates for AppScan Enterprise or AppScan 360° (see "Notes," item 4)
    - `LOCAL_ADMIN_USER`: The only user who can sign in to the Issue Gateway
    - `ADMIN_USER_PASSWORD`: The hashed password of the Issue Gateway user. To hash the password, run the command `node cryptoService.js --hash <password>` from the root directory
+   - `JWT_SECRET_KEY`: A unique, randomly generated secret of at least 32 bytes, used to sign login tokens. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Keep it out of source control and configure it separately for each environment.
    - `APP_LOG`: The path and name of the log file
    - `MAXLOGSIZE`: The maximum size of the log file
    - `NUMBER_OF_BACKUPS`: The number of backups
@@ -47,6 +48,16 @@ To install the application:
    - `IMPORT_ISSUES_TO_IM_SYNC_INTERVAL`: Starts the synchronization thread to push data from AppScan to the Issue Management System. A value of `1` means the synchronizer runs every day to push issues identified the previous day. A value of `2` means that the synchronizer runs once every two days to push issues identified in the last two days.
    - `IM_TO_APPSCAN_STATUS_SYNC_INTERVAL`: A bidirectional feature to update the issue status in AppScan from Jira. The synchronization interval can be in minutes, hours, or days (for example, `1d` for daily, `10m` for every 10 minutes, `1h` for hourly).
    - `APPSCAN_TO_IM_STATUS_SYNC_INTERVAL`: A feature to update issue status in Jira from AppScan. The synchronization interval can be in minutes, hours, or days (for example, `1d` for daily, `10m` for every 10 minutes, `1h` for hourly). (see "Notes," item 1)
+
+Login tokens do not expire automatically, so background integrations can keep using them. They remain valid until `JWT_SECRET_KEY` is changed; rotating the key immediately invalidates all previously issued login tokens, and users must sign in again. Treat login tokens as credentials, and use a new random key if the current one may have been exposed.
+
+If an AppScan API request receives an HTTP 401 response, the gateway re-authenticates using the credentials in the system credential store and retries that request once. Other failures are returned without retrying.
+
+For Jira webhooks at `POST /api/igw/webhooks`, set `JIRA_WEBHOOK_SECRET` to a separate, randomly generated secret and send the same value in the `x-igw-webhook-secret` header over HTTPS. Keep it out of source control. The endpoint rejects requests if the secret is missing or incorrect. If your Jira webhook cannot set custom headers, use a trusted relay that verifies Jira's webhook authentication before adding this header; do not expose an unauthenticated relay.
+
+Webhook updates re-fetch the ticket's current description and status from the configured Jira instance. Both webhook and scheduled Jira-to-AppScan updates require the AppScan finding's External ID to point back to that exact Jira ticket, and verify application membership. Existing tickets with missing or mismatched backlinks will not update AppScan until their linkage is repaired by an authorized AppScan user. Webhooks retain the existing mappings: `Closed` to `Fixed`, and `FALSE POSITIVE REVIEW` or `RETEST REQUESTED` to `Noise`.
+
+Label synchronization performs the same ownership/backlink check before copying AppScan metadata into Jira. AppScan-to-Jira status synchronization accepts only ticket URLs on the configured Jira instance and requires the target ticket's AppScan creator marker and description to reference the originating issue and application. Mismatches and lookup failures are logged and skipped. To move or rebind tickets, authorized users must update both the Jira-side reference and the AppScan External ID; changing only one side does not authorize synchronization.
 
 4. Rename [`config/JIRA.json.temp`](config/JIRA.json.temp ) to [`config/JIRA.json`](config/JIRA.json ) and configure the following properties:
    - `maxissues`: The maximum number of issues to process in this job

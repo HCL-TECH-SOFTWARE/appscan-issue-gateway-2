@@ -27,7 +27,6 @@ var constants = {
 	START_SERVER_MSG: "Server started.....",
 	AUTH_TOKEN: "auth-token",
 	TOKEN_ABSENT: "Token does not exist or invalid token",
-	TOKEN_EXPIRY_TIME: 43200, //JWT expiry time is 12 hours (3600 x 12)
 	CONTEXT_API: "/api",
 	SWAGGER_VERSION: "1.1.0",
 

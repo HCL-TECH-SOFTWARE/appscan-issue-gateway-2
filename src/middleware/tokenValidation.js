@@ -27,7 +27,7 @@ methods.validateToken = (req, res, next) => {
 
     const token = jsonwebtoken.getTokenData(req);
 
-    if (token == null || token.length === 0) {
+    if (!token || typeof token !== 'object' || Array.isArray(token)) {
         logger.error(constants.TOKEN_ABSENT);
         return res.status(401).json({ message: constants.TOKEN_ABSENT });
     }
