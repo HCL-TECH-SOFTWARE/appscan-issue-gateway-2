@@ -4,19 +4,19 @@
     "issueseverities": "Critical,High,Medium",
     "imurl": "<Jira URL without trailing / e.g. https://test.atlassian.net>",
     "imUserName": "<username>",
-    "imPassword": "<encrypted password or accesstoken. To encrypt the password run the command "node .\cryptoService.js --encrypt <password>" from the base directory.>",
+    "imPassword": "<encrypted password or accesstoken. To encrypt the password run the command 'node ./cryptoService.js --encrypt <password>' from the base directory.>",
     "imissuetype": "<issue type like task, bug, epic, etc.>",
     "imSummary": "Security issue: %IssueType% found by %Scanner%",
     "severityPriorityMap": {
         "<AppScan severity e.g. High, Low, Critical>":"<Jira priority e.g. High, Medium, Low, Lowest>",
         "High":"High",
-        "Critical:"Medium",
+        "Critical": "Medium",
         "Low":"Low"
     },
      "attributeMappings": [
         {
             "imAttrId": "<This is an attribute id from the IM>",
-            "imAttrName:"<The name of the attribute from the IM>"
+            "imAttrName": "<The name of the attribute from the IM>",
             "defaultAttrValue": "<If you want to have a hardcoded value for an IM attribute then you use this field>",
             "appScanAttr": "<This is an attribute name from AppScan>",
             "type": "<Type of Jira attribute. Currently we support following types: String, Array, Dropdown, DateTime>"
@@ -75,7 +75,7 @@
         },
         {
             "imAttrId": "customfield_10222",
-            "imAttrName":"Issue Severity",
+            "imAttrName": "Issue Severity",
             "defaultAttrValue": "",
             "appScanAttr": "Severity",
             "type": "Dropdown"
@@ -115,7 +115,7 @@
     },
     "appScanToJiraStatusMapping": {
         "<AppScan status>": "<Jira status>",
-        "<AppScan status>": "<Jira status>",
+        "<AppScan status>": "<Jira status>"
     },
     "jiraStatusIdMapping": {
         "<Jira status name>": "<Jira status id>",
